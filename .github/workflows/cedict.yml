@@ -1,0 +1,20 @@
+name: Build CC-CEDICT
+on:
+  push:
+    paths:
+      - .github/workflows/cedict.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python build_cedict.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add cedict
+          git commit -m "Publish CC-CEDICT reverse index" || exit 0
+          git push
