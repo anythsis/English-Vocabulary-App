@@ -1,6 +1,19 @@
 import urllib.request,gzip,re,json,pathlib,collections
 url='https://www.mdbg.net/chinese/export/cedict/cedict_1_0_ts_utf-8_mdbg.txt.gz'
-with urllib.request.urlopen(url,timeout=120) as r: raw=gzip.decompress(r.read()).decode('utf-8')
+urls=[url,'https://www.mdbg.net/chinese/export/cedict/cedict_1_0_ts_utf-8_mdbg.zip','https://raw.githubusercontent.com/cc-cedict/cc-cedict/master/cedict_ts.u8']
+import zipfile,io
+for u in urls:
+ try:
+  with urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'Mozilla/5.0'}),timeout=120) as r: data=r.read()
+  if data[:2]==b'\x1f\x8b': data=gzip.decompress(data)
+  elif data[:2]==b'PK':
+   z=zipfile.ZipFile(io.BytesIO(data));data=z.read(next(n for n in z.namelist() if n.endswith(('.u8','.txt'))))
+  raw=data.decode('utf-8-sig')
+  if len(raw)<1000000: raise ValueError('Incomplete dictionary')
+  url=u
+  break
+ except Exception as e: print(u,e)
+else: raise RuntimeError('All dictionary downloads failed')
 bank=collections.defaultdict(set)
 for line in raw.splitlines():
  m=re.match(r'^([^ ]+) ([^ ]+) \[.*?\] /(.*)/$',line)
