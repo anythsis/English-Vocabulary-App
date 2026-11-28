@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - .github/workflows/cedict.yml
+      - build_cedict.py
   workflow_dispatch:
 permissions:
   contents: write
